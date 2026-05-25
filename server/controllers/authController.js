@@ -216,16 +216,18 @@ export const sendResetOtp = async (req, res) => {
       text: `Your OTP is ${otp}`,
     };
 
-    // async email (non-blocking)
-    transporter.sendMail(mailOptions)
-      .then(() => console.log("OTP email sent"))
-      .catch(err => console.log("Email error:", err));
+    // Wait for the email to finish sending before returning the response
+    try {
+      await transporter.sendMail(mailOptions);
+      console.log("OTP email sent");
+    } catch (err) {
+      console.log("Email error:", err);
+    }
 
     return res.json({
       success: true,
       message: "OTP generated",
     });
-
   } catch (error) {
     console.error("NODEMAILER SMTP ERROR:", error);
     return res.json({ success: false, message: error.message });
