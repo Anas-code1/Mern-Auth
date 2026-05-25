@@ -220,14 +220,16 @@ export const sendResetOtp = async (req, res) => {
     try {
       await transporter.sendMail(mailOptions);
       console.log("OTP email sent");
+
+      return res.json({
+        success: true,
+        message: "OTP generated",
+      });
     } catch (err) {
       console.log("Email error:", err);
+      // Return an error to the frontend instead of pretending it succeeded
+      return res.json({ success: false, message: "Failed to send OTP email" });
     }
-
-    return res.json({
-      success: true,
-      message: "OTP generated",
-    });
   } catch (error) {
     console.error("NODEMAILER SMTP ERROR:", error);
     return res.json({ success: false, message: error.message });
