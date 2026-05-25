@@ -1,16 +1,34 @@
-import nodemailer from "nodemailer";
+const transporter = {
+  sendMail: async (mailOptions) => {
+    const response = await fetch("https://api.brevo.com/v3/smtp/email", {
+      method: "POST",
+      headers: {
+        "accept": "application/json",
+        "content-type": "application/json",
+        "api-key": process.env.SMTP_PASS,
+      },
+      body: JSON.stringify({
+        sender: {
+          email: mailOptions.from || process.env.SENDER_EMAIL,
+          name: "MERN Auth App",
+        },
+        to: [
+          {
+            email: mailOptions.to,
+          },
+        ],
+        subject: mailOptions.subject,
+        textContent: mailOptions.text,
+        htmlContent: mailOptions.html || mailOptions.text,
+      }),
+    });
 
-const transporter = nodemailer.createTransport({
-  host: "smtp-relay.brevo.com",
-  port: 465, // Use 465 to bypass Render's port blocking
-  secure: true, // Must be true for port 465
-  auth: {
-    user: process.env.SMTP_USER,
-    pass: process.env.SMTP_PASS,
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.message || `Brevo API returned status ${response.status}`);
+    }
+    return data;
   },
-  tls: {
-    rejectUnauthorized: false, // <-- THIS IS THE MAGIC FIX FOR RENDER
-  },
-});
+};
 
 export default transporter;
