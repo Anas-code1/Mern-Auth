@@ -29,4 +29,4 @@ npm install
 npm run dev
 ```
 
-Set required server configuration in an untracked local environment file. Do not reuse or publish credentials from tracked environment files. No authentication-performance or adoption metrics are available.
+Set required server configuration in an untracked local environment file. Keep all credentials in local, untracked environment configuration. No authentication-performance or adoption metrics are available.
